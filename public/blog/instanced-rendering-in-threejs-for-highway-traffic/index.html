@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Instanced Rendering in Three.js for 60 FPS Traffic</title>
+  <meta name="description" content="Technical breakdown of Three.js InstancedMesh batching for highway racing games, cutting draw calls and boosting mobile WebGL frame rates.">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <link rel="canonical" href="https://lsr.sampidia.com/blog/instanced-rendering-in-threejs-for-highway-traffic">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Instanced Rendering in Three.js: Keeping 100+ Highway Vehicles Smooth at 60 FPS">
+  <meta property="og:description" content="Technical breakdown of Three.js InstancedMesh batching for highway racing games, cutting draw calls and boosting mobile WebGL frame rates.">
+  <meta property="og:url" content="https://lsr.sampidia.com/blog/instanced-rendering-in-threejs-for-highway-traffic">
+  <meta property="og:image" content="https://lsr.sampidia.com/assets/tracks/oshodi.webp">
+  <meta property="article:published_time" content="2026-12-10">
+  <meta property="article:modified_time" content="2026-12-23">
+  <meta property="article:section" content="WebGL &amp; 3D Tech">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Instanced Rendering in Three.js: Keeping 100+ Highway Vehicles Smooth at 60 FPS">
+  <meta name="twitter:description" content="Technical breakdown of Three.js InstancedMesh batching for highway racing games, cutting draw calls and boosting mobile WebGL frame rates.">
+  <meta name="twitter:image" content="https://lsr.sampidia.com/assets/tracks/oshodi.webp">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32-DQ1sWQGl.png">
+  <link rel="stylesheet" href="/assets/blog/blog.css?v=1">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BlogPosting", "@id": "https://lsr.sampidia.com/blog/instanced-rendering-in-threejs-for-highway-traffic#article", "mainEntityOfPage": {"@type": "WebPage", "@id": "https://lsr.sampidia.com/blog/instanced-rendering-in-threejs-for-highway-traffic"}, "headline": "Instanced Rendering in Three.js: Keeping 100+ Highway Vehicles Smooth at 60 FPS", "description": "Technical breakdown of Three.js InstancedMesh batching for highway racing games, cutting draw calls and boosting mobile WebGL frame rates.", "image": ["https://lsr.sampidia.com/assets/tracks/oshodi.webp"], "datePublished": "2026-12-10", "dateModified": "2026-12-23", "author": {"@type": "Organization", "name": "Lagos Street Race Editorial", "url": "https://lsr.sampidia.com"}, "publisher": {"@type": "Organization", "name": "Lagos Street Race", "url": "https://lsr.sampidia.com", "logo": {"@type": "ImageObject", "url": "https://lsr.sampidia.com/assets/favicon-64-Ckz-V5wt.png"}}, "articleSection": "WebGL & 3D Tech"}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://lsr.sampidia.com"}, {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://lsr.sampidia.com/blog"}, {"@type": "ListItem", "position": 3, "name": "Instanced Rendering in Three.js: Keeping 100+ Highway Vehicles Smooth at 60 FPS", "item": "https://lsr.sampidia.com/blog/instanced-rendering-in-threejs-for-highway-traffic"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is InstancedMesh in Three.js?", "acceptedAnswer": {"@type": "Answer", "text": "InstancedMesh is a Three.js class that renders many copies of the same 3D geometry and material in a single draw call using per-instance transform matrices."}}, {"@type": "Question", "name": "How many draw calls should a mobile WebGL racing game target?", "acceptedAnswer": {"@type": "Answer", "text": "Keeping total draw calls under 80\u2013100 per frame is a strong target for smooth 60 FPS performance on mid-range smartphones."}}, {"@type": "Question", "name": "Can instanced vehicles still have different positions and rotations?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Each instance has its own 4x4 transformation matrix, allowing independent lane positions, speeds, and rotations."}}]}]}</script>
+</head>
+<body>
+  
+  <header class="site-nav">
+    <div class="nav-inner">
+      <a href="/" class="nav-brand">
+        <span>LAGOS STREET RACE</span>
+        <span class="nav-badge">Blog</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="/blog" class="active">All Articles</a>
+        <a href="/garage.html">Garage</a>
+        <a href="/about.html">About</a>
+        <a href="/" class="nav-cta">Play Game</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="page-shell">
+    <aside class="ad-rail" aria-label="Left Sidebar Advertisement">
+      
+<div class="ad-slot">
+  <div class="ad-label">Sponsored</div>
+  <script>
+    atOptions = {
+      'key' : '944f71b25855f80a7f4d96a5c74de298',
+      'format' : 'iframe',
+      'height' : 600,
+      'width' : 160,
+      'params' : {}
+    };
+  </script>
+  <script data-cfasync="false" src="https://bauval.org/22/944f71b25855f80a7f4d96a5c74de298"></script>
+</div>
+    </aside>
+
+    <main class="main-col article-col">
+      
+<div class="ad-slot ad-desktop-728">
+  <div class="ad-label">Advertisement</div>
+  <script>
+    atOptions = {
+      'key' : 'b9e6f3bd29d22d1fa424821a8efd89e7',
+      'format' : 'iframe',
+      'height' : 90,
+      'width' : 728,
+      'params' : {}
+    };
+  </script>
+  <script data-cfasync="false" src="https://bauval.org/22/b9e6f3bd29d22d1fa424821a8efd89e7"></script>
+</div>
+      
+<div class="ad-slot ad-mobile-320">
+  <div class="ad-label">Advertisement</div>
+  <script>
+    atOptions = {
+      'key' : '1e8607ee50b123bfe0caba9264072542',
+      'format' : 'iframe',
+      'height' : 50,
+      'width' : 320,
+      'params' : {}
+    };
+  </script>
+  <script data-cfasync="false" src="https://bauval.org/22/1e8607ee50b123bfe0caba9264072542"></script>
+</div>
+
+      <article class="article-card">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="/">Home</a>
+          <span>/</span>
+          <a href="/blog">Blog</a>
+          <span>/</span>
+          <span>WebGL &amp; 3D Tech</span>
+        </nav>
+
+        <header class="article-header">
+          <div class="post-meta">
+            <span class="cat-pill">WebGL &amp; 3D Tech</span>
+            <time datetime="2026-12-10">Published 2026-12-10</time>
+            <span>&bull; Updated 2026-12-23</span>
+            <span>&bull; 6 min read</span>
+          </div>
+          <h1>Instanced Rendering in Three.js: Keeping 100+ Highway Vehicles Smooth at 60 FPS</h1>
+        </header>
+
+        <figure class="article-hero-figure">
+          <img src="/assets/tracks/oshodi.webp" alt="3D visualization of dozens of glowing yellow minibuses and sedans on a WebGL grid highway with cyan bounding boxes" loading="eager" fetchpriority="high" width="1280" height="720">
+          <figcaption>InstancedMesh batching lets the GPU draw an entire highway fleet in just a handful of calls.</figcaption>
+        </figure>
+
+        
+<div class="ad-slot ad-desktop-468">
+  <div class="ad-label">Advertisement</div>
+  <script>
+    atOptions = {
+      'key' : 'a17715ea07b1b1610aa56994fd732a79',
+      'format' : 'iframe',
+      'height' : 60,
+      'width' : 468,
+      'params' : {}
+    };
+  </script>
+  <script data-cfasync="false" src="https://bauval.org/22/a17715ea07b1b1610aa56994fd732a79"></script>
+</div>
+
+        <section class="ai-summary-box" aria-label="Key Takeaways">
+          <div class="ai-summary-title">Key Takeaways &amp; Quick Answer</div>
+          <p>Three.js InstancedMesh renders dozens of identical traffic vehicles in a single GPU draw call by passing per-vehicle position, rotation, and scale through an instanceMatrix buffer, dramatically improving mobile FPS.</p>
+          <ul>
+            <li>Draw call reduction: 40 buses rendered in 1 draw call instead of 40</li>
+<li>Zero GC spikes: Pre-allocated Matrix4 and Object3D helpers prevent frame stutters</li>
+<li>GLB integration: Sub-meshes from loaded GLBs are cloned into instanced batches at boot</li>
+          </ul>
+        </section>
+
+        <div class="article-content">
+          <h2>The Draw Call Bottleneck on Mobile</h2>
+      <p>Every separate <code>Mesh</code> in a Three.js scene costs CPU overhead to bind shaders, uniforms, and vertex buffers. On mobile browsers, crossing 150–200 draw calls per frame quickly drops frame rates below 30 FPS.</p>
+      <p>The <a href="https://threejs.org/docs/#api/en/objects/InstancedMesh" target="_blank" rel="noopener noreferrer">Three.js InstancedMesh documentation</a> outlines the cleanest fix: render all instances of a shared geometry and material in one GPU command.</p>
+
+      <h2>How Traffic Batching Works in Practice</h2>
+      <p>During boot in <a href="/">Lagos Street Race</a>, each GLB vehicle (such as the Lagos Danfo bus or Toyota Corolla sedan) is loaded once, oriented to face <code>-Z</code>, and injected into an instanced vehicle batch. Each frame, only the active vehicles’ 4x4 transform matrices are updated and flagged with <code>instanceMatrix.needsUpdate = true</code>.</p>
+      <p>Combined with <a href="https://developer.chrome.com/docs/devtools/performance" target="_blank" rel="noopener noreferrer">Chrome DevTools performance profiling</a>, this approach eliminates garbage-collection hitches during long runs. Pair this with our <a href="/blog/optimizing-glb-3d-car-models-for-60fps-web">GLB optimization guide</a> for maximum speed.</p>
+        </div>
+
+        
+<div class="ad-slot">
+  <div class="ad-label">Advertisement</div>
+  <script>
+    atOptions = {
+      'key' : 'd63c5535d695dc8fc37ba5d09d406934',
+      'format' : 'iframe',
+      'height' : 250,
+      'width' : 300,
+      'params' : {}
+    };
+  </script>
+  <script data-cfasync="false" src="https://bauval.org/22/d63c5535d695dc8fc37ba5d09d406934"></script>
+</div>
+        
+<div class="ad-native-wrap">
+  <div class="ad-label">Recommended</div>
+  <script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/76723116ca7089c7b3bd074e2fd88c3f"></script>
+  <div id="container-76723116ca7089c7b3bd074e2fd88c3f"></div>
+</div>
+
+        <section class="faq-section" aria-label="Frequently Asked Questions">
+          <h2>Frequently Asked Questions</h2>
+          <div class="faq-item"><h3>What is InstancedMesh in Three.js?</h3><p>InstancedMesh is a Three.js class that renders many copies of the same 3D geometry and material in a single draw call using per-instance transform matrices.</p></div>
+<div class="faq-item"><h3>How many draw calls should a mobile WebGL racing game target?</h3><p>Keeping total draw calls under 80–100 per frame is a strong target for smooth 60 FPS performance on mid-range smartphones.</p></div>
+<div class="faq-item"><h3>Can instanced vehicles still have different positions and rotations?</h3><p>Yes. Each instance has its own 4x4 transformation matrix, allowing independent lane positions, speeds, and rotations.</p></div>
+        </section>
+
+        <section class="related-box" aria-label="Related Articles">
+          <h2>More from Lagos Street Race Blog</h2>
+          <div class="related-grid">
+            <a href="/blog/how-lagos-street-race-was-built-threejs-webgl" class="related-link"><small>WebGL &amp; 3D Tech</small><strong>How Lagos Street Race Was Built: 3D WebGL Racing Over Third Mainland Bridge</strong></a>
+<a href="/blog/rise-of-game-development-in-nigeria-2026" class="related-link"><small>African Game Dev</small><strong>The Rise of Game Development in Nigeria in 2026: Studios, Talent, and Global Reach</strong></a>
+<a href="/blog/designing-lagos-danfo-bus-and-okada-traffic-ai" class="related-link"><small>Racing Design</small><strong>Designing Authentic Lagos Traffic AI: Danfo Buses, Okadas, and Container Trucks</strong></a>
+          </div>
+        </section>
+      </article>
+    </main>
+
+    <aside class="ad-rail" aria-label="Right Sidebar Advertisement">
+      
+<div class="ad-slot">
+  <div class="ad-label">Sponsored</div>
+  <script>
+    atOptions = {
+      'key' : '1ec3f7bb3db906aeadbc24e1e080028d',
+      'format' : 'iframe',
+      'height' : 300,
+      'width' : 160,
+      'params' : {}
+    };
+  </script>
+  <script data-cfasync="false" src="https://bauval.org/22/1ec3f7bb3db906aeadbc24e1e080028d"></script>
+</div>
+    </aside>
+  </div>
+
+  
+  <footer class="site-footer">
+    <div>&copy; 2026 Lagos Street Race &bull; Built in Lagos, Nigeria</div>
+    <div class="footer-links">
+      <a href="/">Play Now</a>
+      <a href="/blog">Blog</a>
+      <a href="/garage.html">Garage</a>
+      <a href="/about.html">About</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+    </div>
+  </footer>
+  <script data-cfasync="false" src="https://bauval.org/14/b81774a4b961b1fd12fb56c0638e784"></script>
+</body>
+</html>
