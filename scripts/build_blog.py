@@ -65,93 +65,33 @@ def extract_posts(src: str):
 BLOG_POSTS = extract_posts(raw)
 
 AD_728X90 = """
-<div class="ad-slot ad-desktop-728">
+<div class="ad-slot ad-desktop-728" data-ad-key="b9e6f3bd29d22d1fa424821a8efd89e7" data-ad-width="728" data-ad-height="90">
   <div class="ad-label">Advertisement</div>
-  <script>
-    atOptions = {
-      'key' : 'b9e6f3bd29d22d1fa424821a8efd89e7',
-      'format' : 'iframe',
-      'height' : 90,
-      'width' : 728,
-      'params' : {}
-    };
-  </script>
-  <script data-cfasync="false" src="https://bauval.org/22/b9e6f3bd29d22d1fa424821a8efd89e7"></script>
 </div>"""
 
 AD_320X50 = """
-<div class="ad-slot ad-mobile-320">
+<div class="ad-slot ad-mobile-320" data-ad-key="1e8607ee50b123bfe0caba9264072542" data-ad-width="320" data-ad-height="50">
   <div class="ad-label">Advertisement</div>
-  <script>
-    atOptions = {
-      'key' : '1e8607ee50b123bfe0caba9264072542',
-      'format' : 'iframe',
-      'height' : 50,
-      'width' : 320,
-      'params' : {}
-    };
-  </script>
-  <script data-cfasync="false" src="https://bauval.org/22/1e8607ee50b123bfe0caba9264072542"></script>
 </div>"""
 
 AD_468X60 = """
-<div class="ad-slot ad-desktop-468">
+<div class="ad-slot ad-desktop-468" data-ad-key="a17715ea07b1b1610aa56994fd732a79" data-ad-width="468" data-ad-height="60">
   <div class="ad-label">Advertisement</div>
-  <script>
-    atOptions = {
-      'key' : 'a17715ea07b1b1610aa56994fd732a79',
-      'format' : 'iframe',
-      'height' : 60,
-      'width' : 468,
-      'params' : {}
-    };
-  </script>
-  <script data-cfasync="false" src="https://bauval.org/22/a17715ea07b1b1610aa56994fd732a79"></script>
 </div>"""
 
 AD_160X600 = """
-<div class="ad-slot">
+<div class="ad-slot" data-ad-key="944f71b25855f80a7f4d96a5c74de298" data-ad-width="160" data-ad-height="600">
   <div class="ad-label">Sponsored</div>
-  <script>
-    atOptions = {
-      'key' : '944f71b25855f80a7f4d96a5c74de298',
-      'format' : 'iframe',
-      'height' : 600,
-      'width' : 160,
-      'params' : {}
-    };
-  </script>
-  <script data-cfasync="false" src="https://bauval.org/22/944f71b25855f80a7f4d96a5c74de298"></script>
 </div>"""
 
 AD_160X300 = """
-<div class="ad-slot">
+<div class="ad-slot" data-ad-key="1ec3f7bb3db906aeadbc24e1e080028d" data-ad-width="160" data-ad-height="300">
   <div class="ad-label">Sponsored</div>
-  <script>
-    atOptions = {
-      'key' : '1ec3f7bb3db906aeadbc24e1e080028d',
-      'format' : 'iframe',
-      'height' : 300,
-      'width' : 160,
-      'params' : {}
-    };
-  </script>
-  <script data-cfasync="false" src="https://bauval.org/22/1ec3f7bb3db906aeadbc24e1e080028d"></script>
 </div>"""
 
 AD_300X250 = """
-<div class="ad-slot">
+<div class="ad-slot" data-ad-key="d63c5535d695dc8fc37ba5d09d406934" data-ad-width="300" data-ad-height="250">
   <div class="ad-label">Advertisement</div>
-  <script>
-    atOptions = {
-      'key' : 'd63c5535d695dc8fc37ba5d09d406934',
-      'format' : 'iframe',
-      'height' : 250,
-      'width' : 300,
-      'params' : {}
-    };
-  </script>
-  <script data-cfasync="false" src="https://bauval.org/22/d63c5535d695dc8fc37ba5d09d406934"></script>
 </div>"""
 
 AD_NATIVE = """
@@ -161,7 +101,56 @@ AD_NATIVE = """
   <div id="container-76723116ca7089c7b3bd074e2fd88c3f"></div>
 </div>"""
 
-AD_SOCIAL_OR_POPUNDER = '<script data-cfasync="false" src="https://bauval.org/14/b81774a4b961b1fd12fb56c0638e784"></script>'
+AD_SOCIAL_AND_POPUNDER = """
+<section class="ad-formats-section" aria-label="Sponsored Ad Formats">
+  <div class="ad-format-card">
+    <h3>Social Ads</h3>
+    <p>Interactive partner highlights &amp; updates</p>
+    <script data-cfasync="false" src="https://bauval.org/14/b81774a4b961b1fd12fb56c0638e784"></script>
+  </div>
+  <div class="ad-format-card">
+    <h3>Popunder Ads</h3>
+    <p>Featured sponsor offers</p>
+    <script data-cfasync="false" src="https://abscloud.org/1/9fc5c28d296cf255dc1baaca33663b8e"></script>
+  </div>
+</section>"""
+
+AD_SEQUENTIAL_LOADER = """
+<script>
+  (function () {
+    const slots = Array.from(document.querySelectorAll('.ad-slot[data-ad-key]'))
+      .filter((el) => el.offsetParent !== null);
+    let idx = 0;
+    function loadNext() {
+      if (idx >= slots.length) return;
+      const slot = slots[idx++];
+      const key = slot.getAttribute('data-ad-key');
+      const width = Number(slot.getAttribute('data-ad-width'));
+      const height = Number(slot.getAttribute('data-ad-height'));
+      window.atOptions = {
+        key: key,
+        format: 'iframe',
+        height: height,
+        width: width,
+        params: {}
+      };
+      const s = document.createElement('script');
+      s.setAttribute('data-cfasync', 'false');
+      s.src = 'https://bauval.org/22/' + key;
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        loadNext();
+      };
+      s.onload = finish;
+      s.onerror = finish;
+      setTimeout(finish, 2500);
+      slot.appendChild(s);
+    }
+    loadNext();
+  })();
+</script>"""
 
 def esc(s: str) -> str:
     return s.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;').replace('"', '&quot;')
@@ -185,6 +174,7 @@ def render_nav() -> str:
 
 def render_footer() -> str:
     return f"""
+  {AD_SOCIAL_AND_POPUNDER}
   <footer class="site-footer">
     <div>&copy; 2026 Lagos Street Race &bull; Built in Lagos, Nigeria</div>
     <div class="footer-links">
@@ -196,7 +186,7 @@ def render_footer() -> str:
       <a href="/terms.html">Terms</a>
     </div>
   </footer>
-  {AD_SOCIAL_OR_POPUNDER}"""
+  {AD_SEQUENTIAL_LOADER}"""
 
 def render_grid_page() -> str:
     categories = ['All'] + list(dict.fromkeys(p['category'] for p in BLOG_POSTS))

@@ -231,6 +231,37 @@ img {
   border: 1px solid rgba(0, 240, 255, 0.14);
 }
 
+.ad-formats-section {
+  max-width: 1120px;
+  margin: 28px auto 0;
+  padding: 0 20px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+}
+
+.ad-format-card {
+  background: rgba(13, 20, 34, 0.68);
+  border: 1px solid rgba(0, 240, 255, 0.16);
+  border-radius: 12px;
+  padding: 12px 16px;
+  text-align: center;
+}
+
+.ad-format-card h3 {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--cyan);
+  margin-bottom: 4px;
+}
+
+.ad-format-card p {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
 /* Hero Section (/blog) */
 .blog-hero {
   background: var(--card-bg);
